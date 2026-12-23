@@ -193,7 +193,7 @@ namespace BeatTogether.UI
 
             foreach (var targetServer in targetServers)
             {
-				var disableSsl = false;
+				var disableSsl = !statusData.useSsl;
 
 				if (disableSsl == targetServer.DisableSsl)
                     continue;
