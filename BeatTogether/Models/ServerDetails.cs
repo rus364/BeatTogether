@@ -25,7 +25,7 @@ namespace BeatTogether.Models
         /// </summary>
         public int MaxPartySize { get; set; } = 5;
         /// <summary>
-        /// If set: disable SSL and certificate validation for all Ignorance/ENet client connections.
+        /// Use plain ENet for this custom server.
         /// </summary>
         public bool DisableSsl { get; set; } = true;
 

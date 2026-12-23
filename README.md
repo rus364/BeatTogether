@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Beat Saber PC 1.47.0 compatibility** is available on the [compat/bs-1.47.0 branch](https://github.com/rus364/BeatTogether/tree/compat/bs-1.47.0) of this fork. Use the matching [MultiplayerCore port](https://github.com/rus364/MultiplayerCore/tree/compat/bs-1.47.0). The BeatTogether connection uses HTTP without TLS, including the temporary Steam ticket. A private lobby and song startup were tested with one Steam player.
+
 # BeatTogether
 A multiplayer private server for the modding community. Supports crossplay between PC and Quest. **This is the PC Plugin.**
 

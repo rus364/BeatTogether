@@ -25,7 +25,7 @@ using MultiplayerCore.Repositories;
 
 namespace BeatTogether.UI
 {
-    internal class ServerSelectionController : IInitializable, IAffinity, INotifyPropertyChanged
+    internal class ServerSelectionController : IInitializable, IAffinity, INotifyPropertyChanged, IDisposable
     {
         public const string ResourcePath = "BeatTogether.UI.ServerSelectionController.bsml";
 
@@ -71,10 +71,16 @@ namespace BeatTogether.UI
             _mpStatusRepository.statusUpdatedForUrlEvent += HandleMpStatusUpdateForUrl;
         }
 
+        public void Dispose()
+        {
+            _mpStatusRepository.statusUpdatedForUrlEvent -= HandleMpStatusUpdateForUrl;
+            if (_screen != null) UnityEngine.Object.Destroy(_screen.gameObject);
+        }
+
         public void Initialize()
         {
             _screen = FloatingScreen.CreateFloatingScreen(new Vector2(90, 90), false, new Vector3(0, 3f, 4.35f),
-                new Quaternion(0, 0, 0, 0));
+                Quaternion.identity);
             BSMLParser.Instance.Parse(Utilities.GetResourceContent(Assembly.GetExecutingAssembly(), ResourcePath),
                 _screen.gameObject, this);
             (_serverList.gameObject.transform.GetChild(1) as RectTransform)!.sizeDelta = new Vector2(60, 0);
@@ -187,9 +193,10 @@ namespace BeatTogether.UI
 
         private void HandleMpStatusUpdateForUrl(string statusUrl, MpStatusData statusData)
         {
-			// Ignore transport downgrades in status responses.            
+			// Respect the transport configured for BeatTogether.
 			var targetServers = _serverRegistry.Servers
-                .Where((server) => server.StatusUri.Equals(statusUrl));
+                .Where(server => !server.IsOfficial && server.ServerName != Config.BeatTogetherServerName &&
+                    string.Equals(server.StatusUri, statusUrl, StringComparison.Ordinal));
 
             foreach (var targetServer in targetServers)
             {
