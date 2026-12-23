@@ -33,6 +33,8 @@ namespace BeatTogether
                 if (server.ServerName == BeatTogetherServerName)
                 {
                     haveBtServer = true;
+                    if (server.ApiUrl == "https://master.beattogether.systems:8989")
+                        server.ApiUrl = BeatTogetherApiUri;
                     if (server.StatusUri == "https://master.beattogether.systems/status")
                         server.StatusUri = BeatTogetherStatusUri;
                 }
