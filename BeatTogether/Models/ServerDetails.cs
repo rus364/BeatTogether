@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace BeatTogether.Models
 {
@@ -27,7 +27,7 @@ namespace BeatTogether.Models
         /// <summary>
         /// If set: disable SSL and certificate validation for all Ignorance/ENet client connections.
         /// </summary>
-        public bool DisableSsl { get; set; } = true;
+        public bool DisableSsl { get; set; } = false;
 
         public bool IsOfficial => ServerName == Config.OfficialServerName;
 

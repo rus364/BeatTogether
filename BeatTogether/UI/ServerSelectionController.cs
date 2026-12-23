@@ -1,4 +1,4 @@
-﻿using BeatSaberMarkupLanguage;
+using BeatSaberMarkupLanguage;
 using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components.Settings;
 using BeatSaberMarkupLanguage.FloatingScreen;
@@ -89,12 +89,13 @@ namespace BeatTogether.UI
             if (server is TemporaryServerDetails)
                 return;
 
-            ApplyNetworkConfig(server);
+            if (!ApplyNetworkConfig(server)) return;
+            _serverRegistry.SetSelectedServer(server);
             SyncTemporarySelectedServer();
             RefreshSwitchInteractable();
             
-            _modeSelectionFlow.DidDeactivate(false, false);
-            _modeSelectionFlow.DidActivate(false, true, false);
+            HarmonyLib.AccessTools.Method(typeof(MultiplayerModeSelectionFlowCoordinator), "DidDeactivate").Invoke(_modeSelectionFlow, new object[]{false,false});
+            HarmonyLib.AccessTools.Method(typeof(MultiplayerModeSelectionFlowCoordinator), "DidActivate").Invoke(_modeSelectionFlow, new object[]{false,true,false});
             _modeSelectionFlow.ReplaceTopViewController(_joiningLobbyView,
                 animationDirection: ViewController.AnimationDirection.Vertical);
         }
@@ -137,13 +138,27 @@ namespace BeatTogether.UI
 
         #region Server config
         
-        private void ApplyNetworkConfig(ServerDetails server)
+        private bool ApplyNetworkConfig(ServerDetails server)
         {
             if (server.IsOfficial)
                 _networkConfig.UseOfficialServer();
             else
-                _networkConfig.UseCustomApiServer(server.ApiUrl, server.StatusUri, server.MaxPartySize,
-                    null, server.DisableSsl);
+            {
+                try
+                {
+                    _networkConfig.UseCustomApiServer(server.ApiUrl, server.StatusUri,
+                        server.MaxPartySize, null, server.DisableSsl);
+                }
+                catch (NotSupportedException error)
+                {
+                    _logger.Warn(error.Message);
+                    _networkConfig.UseOfficialServer();
+                    _serverRegistry.SetSelectedServer(_serverRegistry.OfficialServer);
+                    OnPropertyChanged(nameof(_serverValue));
+                    return false;
+                }
+            }
+            return true;
         }
 
         private void SyncTemporarySelectedServer()
@@ -172,13 +187,13 @@ namespace BeatTogether.UI
 
         private void HandleMpStatusUpdateForUrl(string statusUrl, MpStatusData statusData)
         {
-			// Automatically set disableSsl setting from mp status data            
+			// Ignore transport downgrades in status responses.            
 			var targetServers = _serverRegistry.Servers
                 .Where((server) => server.StatusUri.Equals(statusUrl));
 
             foreach (var targetServer in targetServers)
             {
-				var disableSsl = !statusData.useSsl;
+				var disableSsl = false;
 
 				if (disableSsl == targetServer.DisableSsl)
                     continue;
@@ -198,7 +213,7 @@ namespace BeatTogether.UI
 
         [AffinityPrefix]
         [AffinityPatch(typeof(MultiplayerModeSelectionFlowCoordinator),
-            nameof(MultiplayerModeSelectionFlowCoordinator.DidActivate))]
+            "DidActivate")]
         private void DidActivate()
         {
             if (_isFirstActivation)
@@ -224,7 +239,7 @@ namespace BeatTogether.UI
 
 		[AffinityPrefix]
         [AffinityPatch(typeof(MultiplayerModeSelectionFlowCoordinator),
-            nameof(MultiplayerModeSelectionFlowCoordinator.DidDeactivate))]
+            "DidDeactivate")]
         private void DidDeactivate(bool removedFromHierarchy)
         {
             _screen.gameObject.SetActive(false);

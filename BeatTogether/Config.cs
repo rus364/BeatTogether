@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using BeatTogether.Models;
 using IPA.Config.Stores.Attributes;
@@ -15,11 +15,11 @@ namespace BeatTogether
         public const int DefaultApiPort = 8989;
         public const string BeatTogetherServerName = "BeatTogether";
         public const string BeatTogetherHostName = "master.beattogether.systems";
-        public const string BeatTogetherApiUri = "http://master.beattogether.systems:8989";
+        public const string BeatTogetherApiUri = "https://master.beattogether.systems:8989";
         public const string BeatTogetherStatusUri = "http://master.beattogether.systems/status";
         public const int BeatTogetherMaxPartySize = 100;
 
-        public virtual string SelectedServer { get; set; } = BeatTogetherServerName;
+        public virtual string SelectedServer { get; set; } = OfficialServerName;
 
         [NonNullable, UseConverter(typeof(CollectionConverter<ServerDetails, List<ServerDetails?>>))]
         public virtual List<ServerDetails> Servers { get; set; } = new();
@@ -31,11 +31,15 @@ namespace BeatTogether
             foreach (var server in Servers)
             {
                 if (server.ServerName == BeatTogetherServerName)
+                {
                     haveBtServer = true;
+                    if (server.StatusUri == "https://master.beattogether.systems/status")
+                        server.StatusUri = BeatTogetherStatusUri;
+                }
                 
                 // Try to auto migrate API URL if missing from older configs
                 if (string.IsNullOrEmpty(server.ApiUrl))
-                    server.ApiUrl = $"http://{server.HostName}:{DefaultApiPort}";
+                    server.ApiUrl = $"https://{server.HostName}:{DefaultApiPort}";
             }
 
             if (!haveBtServer)
@@ -47,7 +51,7 @@ namespace BeatTogether
                     ApiUrl = BeatTogetherApiUri,
                     StatusUri = BeatTogetherStatusUri,
                     MaxPartySize = BeatTogetherMaxPartySize,
-                    DisableSsl = true
+                    DisableSsl = false
                 });
             }
         }
