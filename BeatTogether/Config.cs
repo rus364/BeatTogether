@@ -17,7 +17,7 @@ namespace BeatTogether
         public const string BeatTogetherHostName = "master.beattogether.systems";
         public const string BeatTogetherApiUri = "http://master.beattogether.systems:8989";
         public const string BeatTogetherStatusUri = "http://master.beattogether.systems/status";
-        public const int BeatTogetherMaxPartySize = 100;
+        public const int BeatTogetherMaxPartySize = 20;
 
         public virtual string SelectedServer { get; set; } = BeatTogetherServerName;
 
@@ -33,6 +33,9 @@ namespace BeatTogether
                 if (server.ServerName == BeatTogetherServerName)
                 {
                     haveBtServer = true;
+                    // Only migrate the previous default. Preserve custom limits.
+                    if (server.MaxPartySize == 100)
+                        server.MaxPartySize = BeatTogetherMaxPartySize;
                     if (server.HostName == BeatTogetherHostName)
                         server.DisableSsl = true;
                     if (server.ApiUrl == "https://master.beattogether.systems:8989")

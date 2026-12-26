@@ -3,7 +3,7 @@
   "id": "BeatTogether",
   "name": "BeatTogether",
   "author": "Goobwabber",
-  "version": "2.2.1+bs.1.47.0.local1",
+  "version": "2.2.2+bs.1.47.0.local1",
   "description": "A multiplayer private server for the modding community. Supports crossplay between PC and Quest.",
   "gameVersion": "1.47.0",
   "dependsOn": {
